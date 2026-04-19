@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VidhyaSetu – The Knowledge Bridge</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --terracotta: #C4622D;
+    --terracotta-light: #E8845A;
+    --terracotta-dark: #963F18;
+    --wheat: #F5E6C8;
+    --wheat-dark: #EDD49A;
+    --teal: #1A6B6B;
+    --teal-light: #2A9494;
+    --teal-dark: #0D4444;
+    --sand: #FAF3E0;
+    --bark: #3D2B1F;
+    --bark-light: #6B4C38;
+    --sky: #D4EDE8;
+    --leaf: #4A7C59;
+    --gold: #D4A017;
+    --white: #FFFEF8;
+    --shadow-warm: rgba(61,43,31,0.12);
+    --radius: 16px;
+    --radius-lg: 24px;
+    --radius-sm: 8px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--sand);
+    color: var(--bark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C4622D' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── TOAST ─── */
+  #toast-container {
+    position: fixed;
+    bottom: 90px; right: 20px;
+    z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--bark);
+    color: var(--wheat);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(61,43,31,0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    max-width: 260px;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(250,243,224,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 2px solid var(--wheat-dark);
+    padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px;
+    box-shadow: 0 2px 20px var(--shadow-warm);
+  }
+
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+
+  .brand-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--terracotta), var(--terracotta-dark));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(196,98,45,0.35);
+  }
+
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+
+  .brand-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--terracotta-dark);
+    font-weight: 400;
+  }
+
+  .brand-tagline {
+    font-size: 0.6rem;
+    color: var(--bark-light);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 4px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--bark-light);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    background: var(--terracotta);
+    color: var(--white);
+  }
+
+  .nav-links a .nav-icon { font-size: 1rem; }
+
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+  .btn-voice {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 16px;
+    background: var(--sky);
+    color: var(--teal-dark);
+    border: 2px solid var(--teal-light);
+    border-radius: 50px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-voice:hover { background: var(--teal); color: white; transform: scale(1.03); }
+
+  .btn-voice .pulse {
+    width: 8px; height: 8px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .btn-voice:hover .pulse { background: white; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+  }
+
+  .avatar {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 0.9rem;
+    cursor: pointer;
+    border: 3px solid var(--wheat-dark);
+    transition: var(--transition);
+  }
+
+  .avatar:hover { transform: scale(1.08); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    padding: 5rem 1.5rem 4rem;
+    max-width: 1200px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--wheat-dark);
+    color: var(--terracotta-dark);
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    border: 1px solid rgba(196,98,45,0.2);
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    line-height: 1.15;
+    color: var(--bark);
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 em { color: var(--terracotta); font-style: italic; }
+
+  .hero p {
+    font-size: 1rem;
+    color: var(--bark-light);
+    line-height: 1.7;
+    max-width: 460px;
+    margin-bottom: 2rem;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--terracotta), var(--terracotta-dark));
+    color: white;
+    padding: 13px 26px;
+    border-radius: 12px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(196,98,45,0.4);
+    transition: var(--transition);
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(196,98,45,0.5); }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent;
+    color: var(--teal-dark);
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 2px solid var(--teal-light);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-secondary:hover { background: var(--teal); color: white; transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 2rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--wheat-dark);
+  }
+
+  .stat { text-align: center; }
+
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    color: var(--terracotta);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--bark-light);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+
+  /* ─── HERO VISUAL ─── */
+  .hero-visual { position: relative; }
+
+  .hero-card-stack { position: relative; width: 100%; padding: 2rem; }
+
+  .floating-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: 0 8px 32px var(--shadow-warm);
+    border: 1.5px solid var(--wheat-dark);
+  }
+
+  .fc-main { position: relative; z-index: 3; }
+
+  .fc-behind-1 {
+    position: absolute;
+    top: 1rem; right: -1rem;
+    width: 85%; z-index: 2;
+    transform: rotate(3deg);
+    opacity: 0.6;
+  }
+
+  .fc-behind-2 {
+    position: absolute;
+    top: 2rem; right: -2rem;
+    width: 75%; z-index: 1;
+    transform: rotate(6deg);
+    opacity: 0.3;
+  }
+
+  .book-cover {
+    width: 100%; height: 160px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .book-cover::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+  }
+
+  .book-meta { margin-bottom: 0.8rem; }
+
+  .book-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--bark);
+    margin-bottom: 0.2rem;
+  }
+
+  .book-sub { font-size: 0.75rem; color: var(--bark-light); }
+
+  .book-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.8rem; }
+
+  .tag {
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .tag-grade { background: var(--sky); color: var(--teal-dark); }
+  .tag-subject { background: var(--wheat-dark); color: var(--terracotta-dark); }
+  .tag-size { background: #E8F5E9; color: var(--leaf); }
+
+  .progress-bar-wrap {
+    background: var(--wheat-dark);
+    border-radius: 50px;
+    height: 6px;
+    margin-bottom: 0.4rem;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--terracotta), var(--gold));
+    width: 65%;
+    animation: fillBar 1.5s ease 0.5s both;
+  }
+
+  @keyframes fillBar { from { width: 0; } to { width: 65%; } }
+
+  .progress-label {
+    font-size: 0.7rem;
+    color: var(--bark-light);
+    display: flex; justify-content: space-between;
+  }
+
+  .download-btn-mini {
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px;
+    background: var(--terracotta);
+    color: white;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    margin-top: 0.8rem;
+    transition: var(--transition);
+  }
+
+  .download-btn-mini:hover { background: var(--terracotta-dark); }
+
+  .float-badge {
+    position: absolute;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 8px 24px var(--shadow-warm);
+    border: 1.5px solid var(--wheat-dark);
+    display: flex; align-items: center; gap: 8px;
+    z-index: 10;
+    animation: floatUpDown 3s ease-in-out infinite;
+  }
+
+  @keyframes floatUpDown {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .float-badge-1 { top: 0; left: -1rem; animation-delay: 0s; }
+  .float-badge-2 { bottom: 2rem; right: -0.5rem; animation-delay: 1.5s; }
+
+  .float-badge-icon { font-size: 1.2rem; }
+  .float-badge-text { font-size: 0.72rem; }
+  .float-badge-text strong { display: block; color: var(--bark); font-weight: 700; }
+  .float-badge-text span { color: var(--bark-light); }
+
+  /* ─── OFFLINE BANNER ─── */
+  .offline-bar {
+    background: linear-gradient(90deg, var(--teal-dark), var(--teal));
+    color: white;
+    padding: 10px 1.5rem;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    z-index: 99;
+  }
+
+  .offline-bar .sync-icon { animation: spin 2s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── SECTIONS ─── */
+  section {
+    position: relative; z-index: 1;
+    padding: 4rem 1.5rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap; gap: 1rem;
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 0.4rem;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--bark);
+    line-height: 1.2;
+  }
+
+  .see-all {
+    display: flex; align-items: center; gap: 4px;
+    color: var(--teal);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+
+  .see-all:hover { color: var(--teal-dark); gap: 8px; }
+
+  /* ─── BOOK SHELF ─── */
+  .learning-shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .book-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1.5px solid var(--wheat-dark);
+    box-shadow: 0 4px 16px var(--shadow-warm);
+    transition: var(--transition);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .book-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 32px var(--shadow-warm);
+    border-color: var(--terracotta-light);
+  }
+
+  .book-card-thumb {
+    height: 120px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .thumb-math { background: linear-gradient(135deg, #1A6B6B, #0D4444); }
+  .thumb-sci { background: linear-gradient(135deg, #4A7C59, #2D5C3A); }
+  .thumb-hist { background: linear-gradient(135deg, #C4622D, #963F18); }
+  .thumb-lang { background: linear-gradient(135deg, #D4A017, #A67C00); }
+  .thumb-voc { background: linear-gradient(135deg, #6B4C38, #3D2B1F); }
+
+  .data-pill {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(255,255,255,0.9);
+    color: var(--leaf);
+    padding: 3px 8px;
+    border-radius: 50px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 3px;
+    backdrop-filter: blur(4px);
+  }
+
+  .offline-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: var(--teal);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 50px;
+    font-size: 0.6rem;
+    font-weight: 700;
+  }
+
+  .book-card-body { padding: 1rem; }
+
+  .book-card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 0.95rem;
+    color: var(--bark);
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+  }
+
+  .book-card-author { font-size: 0.7rem; color: var(--bark-light); margin-bottom: 0.6rem; }
+
+  .book-card-tags { display: flex; gap: 4px; margin-bottom: 0.7rem; flex-wrap: wrap; }
+
+  .book-card-progress { margin-bottom: 0.8rem; }
+
+  .progress-mini {
+    height: 4px;
+    background: var(--wheat-dark);
+    border-radius: 50px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+
+  .progress-mini-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--terracotta), var(--gold));
+    border-radius: 50px;
+    transition: width 1s ease;
+  }
+
+  .progress-text { font-size: 0.65rem; color: var(--bark-light); font-weight: 600; }
+
+  .card-actions { display: flex; gap: 6px; }
+
+  .btn-read {
+    flex: 1;
+    padding: 7px;
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+
+  .btn-read:hover { background: var(--terracotta-dark); }
+
+  .btn-download {
+    padding: 7px 10px;
+    background: var(--sky);
+    color: var(--teal-dark);
+    border: 2px solid var(--teal-light);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-download:hover { background: var(--teal); color: white; }
+
+  /* ─── FILTER BAR ─── */
+  .filter-bar {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.5rem;
+    border: 1.5px solid var(--wheat-dark);
+    box-shadow: 0 2px 12px var(--shadow-warm);
+    margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--bark-light);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 2px solid var(--wheat-dark);
+    background: transparent;
+    color: var(--bark-light);
+    cursor: pointer;
+    font-family: 'Sora', sans-serif;
+    transition: var(--transition);
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .chip:hover, .chip.active {
+    border-color: var(--terracotta);
+    background: var(--terracotta);
+    color: white;
+  }
+
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--sand);
+    border: 2px solid var(--wheat-dark);
+    border-radius: 50px;
+    padding: 6px 14px;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-bar input {
+    border: none; background: transparent;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.82rem;
+    color: var(--bark);
+    flex: 1;
+    outline: none;
+  }
+
+  .search-bar input::placeholder { color: var(--bark-light); }
+
+  /* ─── SKILL HUB ─── */
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .skill-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border: 1.5px solid var(--wheat-dark);
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 2px 12px var(--shadow-warm);
+  }
+
+  .skill-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--teal-light);
+    box-shadow: 0 8px 24px var(--shadow-warm);
+  }
+
+  .skill-icon {
+    width: 60px; height: 60px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 0.8rem;
+  }
+
+  .si-1 { background: linear-gradient(135deg, #D4EDE8, #A5D0C8); }
+  .si-2 { background: linear-gradient(135deg, #FCE8D5, #F4C4A0); }
+  .si-3 { background: linear-gradient(135deg, #E8F5E9, #C8E6CA); }
+  .si-4 { background: linear-gradient(135deg, #FFF8E1, #FFE082); }
+  .si-5 { background: linear-gradient(135deg, #F3E5F5, #CE93D8); }
+  .si-6 { background: linear-gradient(135deg, #E3F2FD, #90CAF9); }
+
+  .skill-card h3 { font-size: 0.85rem; font-weight: 700; color: var(--bark); margin-bottom: 0.3rem; }
+  .skill-card p { font-size: 0.7rem; color: var(--bark-light); line-height: 1.4; }
+
+  /* ─── LEARNING PATH ─── */
+  .learning-path-wrap {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    border: 1.5px solid var(--wheat-dark);
+    box-shadow: 0 4px 20px var(--shadow-warm);
+  }
+
+  .lp-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .lp-user { display: flex; align-items: center; gap: 12px; }
+
+  .lp-avatar {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    border: 3px solid var(--wheat-dark);
+  }
+
+  .lp-name { font-weight: 700; color: var(--bark); font-size: 0.95rem; }
+  .lp-grade { font-size: 0.72rem; color: var(--bark-light); }
+
+  .xp-bar { display: flex; align-items: center; gap: 10px; }
+
+  .xp-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .xp-track {
+    width: 140px; height: 8px;
+    background: var(--wheat-dark);
+    border-radius: 50px;
+    overflow: hidden;
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 72%;
+    background: linear-gradient(90deg, var(--gold), #F0C040);
+    border-radius: 50px;
+  }
+
+  .xp-count { font-size: 0.72rem; font-weight: 700; color: var(--gold); }
+
+  .milestones {
+    display: flex; align-items: center;
+    position: relative;
+    overflow-x: auto;
+    padding: 1rem 0;
+    gap: 0;
+  }
+
+  .milestone {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+    min-width: 100px;
+    flex: 1;
+  }
+
+  .milestone-connector {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    width: 100%;
+    height: 3px;
+    z-index: 0;
+  }
+
+  .milestone-connector.done { background: var(--terracotta); }
+  .milestone-connector.pending { background: var(--wheat-dark); border: 1px dashed var(--bark-light); background: none; }
+
+  .milestone-dot {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    z-index: 1;
+    position: relative;
+    border: 3px solid;
+    transition: var(--transition);
+  }
+
+  .milestone-dot.done { background: var(--terracotta); border-color: var(--terracotta-dark); color: white; }
+
+  .milestone-dot.current {
+    background: var(--gold);
+    border-color: #A67C00;
+    color: white;
+    box-shadow: 0 0 0 6px rgba(212,160,23,0.2);
+    animation: glow 2s ease-in-out infinite;
+  }
+
+  .milestone-dot.locked { background: var(--wheat-dark); border-color: var(--wheat); color: var(--bark-light); }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 6px rgba(212,160,23,0.2); }
+    50% { box-shadow: 0 0 0 10px rgba(212,160,23,0.1); }
+  }
+
+  .milestone-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--bark);
+    margin-top: 0.4rem;
+    text-align: center;
+    max-width: 80px;
+  }
+
+  /* ─── COMMUNITY BOARD ─── */
+  .community-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .community-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1.5px solid var(--wheat-dark);
+    box-shadow: 0 2px 12px var(--shadow-warm);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+
+  .community-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px var(--shadow-warm); }
+
+  .cc-thumb {
+    height: 90px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+  }
+
+  .cc-1 { background: linear-gradient(135deg, var(--sky), #B8DDD7); }
+  .cc-2 { background: linear-gradient(135deg, #FFF0D4, #FFD9A0); }
+  .cc-3 { background: linear-gradient(135deg, #E8F5E9, #C5E5C8); }
+  .cc-4 { background: linear-gradient(135deg, #FCE8D5, #F7C8A0); }
+
+  .cc-body { padding: 0.8rem; }
+
+  .cc-title { font-weight: 700; font-size: 0.82rem; color: var(--bark); margin-bottom: 0.2rem; }
+
+  .cc-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.65rem;
+    color: var(--bark-light);
+  }
+
+  .cc-avatar-mini {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 0.5rem; font-weight: 700;
+  }
+
+  .cc-reactions { display: flex; gap: 6px; margin-top: 0.6rem; }
+
+  .reaction {
+    display: flex; align-items: center; gap: 3px;
+    background: var(--wheat);
+    padding: 2px 8px;
+    border-radius: 50px;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+    font-family: 'Sora', sans-serif;
+  }
+
+  .reaction:hover { background: var(--wheat-dark); transform: scale(1.08); }
+
+  /* ─── MY LOCKER ─── */
+  .locker-wrap {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .badges-shelf {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    border: 1.5px solid var(--wheat-dark);
+    box-shadow: 0 2px 12px var(--shadow-warm);
+  }
+
+  .badges-shelf h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--bark);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .badges-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0.8rem;
+  }
+
+  .badge-item { text-align: center; cursor: pointer; transition: var(--transition); }
+  .badge-item:hover { transform: translateY(-3px) rotate(-5deg); }
+
+  .badge-icon {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin: 0 auto 0.3rem;
+    border: 3px solid;
+  }
+
+  .badge-earned { border-color: var(--gold); background: linear-gradient(135deg, #FFF8E1, #FFE082); }
+  .badge-locked { border-color: var(--wheat-dark); background: var(--wheat); filter: grayscale(0.8); opacity: 0.5; }
+
+  .badge-name { font-size: 0.58rem; font-weight: 700; color: var(--bark); text-align: center; }
+
+  .streak-card {
+    background: linear-gradient(135deg, var(--terracotta), var(--terracotta-dark));
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    color: white;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(196,98,45,0.35);
+  }
+
+  .streak-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .streak-label { font-size: 0.8rem; opacity: 0.9; font-weight: 500; }
+
+  .streak-dots { display: flex; gap: 4px; justify-content: center; margin-top: 1rem; }
+
+  .streak-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 700;
+  }
+
+  .sd-done { background: rgba(255,255,255,0.3); color: white; }
+  .sd-today { background: white; color: var(--terracotta); }
+  .sd-pending { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); }
+
+  /* ─── VOICE MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(61,43,31,0.7);
+    z-index: 999;
+    backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .voice-modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    max-width: 380px; width: 90%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    animation: modalIn 0.3s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.85) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .voice-orb {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+
+  .voice-orb::before, .voice-orb::after {
+    content: '';
+    position: absolute; inset: -8px;
+    border-radius: 50%;
+    border: 2px solid var(--teal-light);
+    animation: ripple 1.5s ease-out infinite;
+  }
+
+  .voice-orb::after { animation-delay: 0.75s; }
+
+  @keyframes ripple {
+    0% { transform: scale(0.9); opacity: 1; }
+    100% { transform: scale(1.3); opacity: 0; }
+  }
+
+  .voice-modal h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--bark); margin-bottom: 0.5rem; }
+  .voice-modal p { color: var(--bark-light); font-size: 0.82rem; margin-bottom: 1.5rem; }
+
+  .voice-hint { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+
+  .hint-chip {
+    background: var(--sky);
+    color: var(--teal-dark);
+    padding: 6px 12px;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .btn-close-modal {
+    background: var(--wheat-dark);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--bark);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-close-modal:hover { background: var(--wheat); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bark);
+    color: var(--wheat);
+    padding: 3rem 1.5rem 1.5rem;
+    margin-top: 4rem;
+    position: relative; z-index: 1;
+  }
+
+  .footer-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .footer-brand h2 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--wheat); margin-bottom: 0.5rem; }
+  .footer-brand p { font-size: 0.8rem; opacity: 0.7; line-height: 1.6; max-width: 260px; }
+
+  .footer-col h4 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--terracotta-light);
+    margin-bottom: 0.8rem;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.4rem; }
+  .footer-col a { color: rgba(245,230,200,0.7); text-decoration: none; font-size: 0.8rem; transition: var(--transition); }
+  .footer-col a:hover { color: var(--wheat); }
+
+  .footer-bottom {
+    max-width: 1200px; margin: 0 auto;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(245,230,200,0.15);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.72rem;
+    opacity: 0.6;
+    flex-wrap: wrap; gap: 0.5rem;
+  }
+
+  /* ─── MOBILE BOTTOM NAV ─── */
+  .mobile-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 2px solid var(--wheat-dark);
+    z-index: 100;
+    padding: 0.6rem 1rem 0.8rem;
+    box-shadow: 0 -4px 20px var(--shadow-warm);
+  }
+
+  .mobile-nav-items { display: flex; justify-content: space-around; align-items: center; }
+
+  .mob-nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: none; border: none;
+    cursor: pointer; padding: 4px 8px;
+    border-radius: 10px;
+    transition: var(--transition);
+  }
+
+  .mob-nav-btn .nav-emoji { font-size: 1.3rem; }
+  .mob-nav-btn .nav-txt { font-size: 0.58rem; font-weight: 700; color: var(--bark-light); font-family: 'Sora', sans-serif; }
+  .mob-nav-btn.active .nav-txt { color: var(--terracotta); }
+  .mob-nav-btn.active { background: var(--wheat); }
+
+  /* ─── DIVIDER ─── */
+  .divider { border: none; border-top: 1.5px solid var(--wheat-dark); max-width: 1200px; margin: 0 auto; }
+
+  /* ─── SCROLL FADE ─── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-visual { display: none; }
+    .locker-wrap { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+    .mobile-nav { display: block; }
+    body { padding-bottom: 70px; }
+    .badges-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 2rem 1rem 2rem; }
+    section { padding: 2.5rem 1rem; }
+    .filter-bar { flex-direction: column; align-items: flex-start; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1rem; }
+    .milestones { gap: 0; }
+  }
+
+  /* ─── BOOK READER OVERLAY ─── */
+  .reader-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(61,43,31,0.75);
+    z-index: 500;
+    backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+
+  .reader-overlay.open { display: flex; }
+
+  .reader-panel {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    width: 100%; max-width: 760px;
+    max-height: 90vh;
+    display: flex; flex-direction: column;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.35);
+    overflow: hidden;
+    animation: readerIn 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  @keyframes readerIn {
+    from { transform: translateY(30px) scale(0.97); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .reader-topbar {
+    background: var(--bark);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .reader-topbar-left { display: flex; flex-direction: column; gap: 2px; }
+
+  .reader-book-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--wheat);
+    font-weight: 400;
+  }
+
+  .reader-chapter-info {
+    font-size: 0.72rem;
+    color: var(--wheat-dark);
+  }
+
+  .reader-topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  .reader-page-count {
+    font-size: 0.75rem;
+    color: var(--wheat-dark);
+    font-weight: 600;
+  }
+
+  .btn-close-reader {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--wheat);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-close-reader:hover { background: rgba(255,255,255,0.22); }
+
+  .reader-progress-track {
+    height: 4px;
+    background: var(--bark-light);
+    flex-shrink: 0;
+  }
+
+  .reader-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--terracotta), var(--gold));
+    transition: width 0.4s ease;
+    width: 12%;
+  }
+
+  .reader-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem 2.5rem;
+  }
+
+  .reader-chapter-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--wheat-dark);
+    color: var(--terracotta-dark);
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1rem;
+  }
+
+  .reader-chapter-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem;
+    color: var(--bark);
+    margin-bottom: 0.3rem;
+    line-height: 1.2;
+  }
+
+  .reader-chapter-sub {
+    font-size: 0.85rem;
+    color: var(--bark-light);
+    margin-bottom: 1.8rem;
+    font-style: italic;
+  }
+
+  .reader-section-head {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .reader-section-head:first-of-type { margin-top: 0; }
+
+  .reader-text {
+    font-size: 0.95rem;
+    color: var(--bark);
+    line-height: 1.85;
+    margin-bottom: 1.2rem;
+  }
+
+  .reader-infobox {
+    background: var(--sky);
+    border-left: 4px solid var(--teal);
+    border-radius: 0 12px 12px 0;
+    padding: 1rem 1.2rem;
+    margin: 1.2rem 0;
+  }
+
+  .reader-infobox p {
+    font-size: 0.88rem;
+    color: var(--teal-dark);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .reader-footer {
+    border-top: 1.5px solid var(--wheat-dark);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+    background: var(--white);
+  }
+
+  .reader-footer-meta { font-size: 0.72rem; color: var(--bark-light); font-weight: 600; }
+
+  .reader-nav-btns { display: flex; gap: 8px; }
+
+  .btn-reader-prev {
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    background: transparent;
+    border: 2px solid var(--wheat-dark);
+    color: var(--bark-light);
+  }
+
+  .btn-reader-prev:hover { background: var(--wheat); color: var(--bark); }
+
+  .btn-reader-next {
+    padding: 8px 20px;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--terracotta);
+    border: none;
+    color: white;
+  }
+
+  .btn-reader-next:hover { background: var(--terracotta-dark); transform: translateY(-1px); }
+
+  @media (max-width: 600px) {
+    .reader-content { padding: 1.2rem 1rem; }
+    .reader-chapter-title { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── TOAST CONTAINER ─── -->
+<div id="toast-container"></div>
+
+<!-- ─── OFFLINE SYNC BAR ─── -->
+<div class="offline-bar">
+  <span class="sync-icon">↻</span>
+  <span>Syncing your offline content... 3 books ready for offline reading · <strong>2.4 MB</strong> saved locally</span>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="brand-icon">📚</div>
+    <div class="brand-text">
+      <span class="brand-name">VidhyaSetu</span>
+      <span class="brand-tagline">The Knowledge Bridge</span>
+    </div>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#home" class="active"><span class="nav-icon">🏠</span> Home</a></li>
+    <li><a href="#library"><span class="nav-icon">📖</span> Library</a></li>
+    <li><a href="#skillhub"><span class="nav-icon">🔧</span> Skill Hub</a></li>
+    <li><a href="#community"><span class="nav-icon">🌱</span> Community</a></li>
+    <li><a href="#locker"><span class="nav-icon">🎒</span> My Locker</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <button class="btn-voice" id="voiceBtn">
+      <div class="pulse"></div>
+      🎙️ Voice Search
+    </button>
+    <div class="avatar">P</div>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<div class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-badge">🌾 Free · Offline-Ready · For Every Student</div>
+    <h1>Where Rural <em>Students Rise</em> Through Knowledge</h1>
+    <p>VidhyaSetu brings a world-class digital library to every village. Study offline, learn in your language, and grow at your own pace — no fast internet required.</p>
+
+    <div class="hero-actions">
+      <a href="#library" class="btn-primary">📚 Explore Library</a>
+      <a href="#skillhub" class="btn-secondary">🔧 Skill Hub</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-value">12,400+</span>
+        <span class="stat-label">Books & Resources</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">1–12</span>
+        <span class="stat-label">All Grades</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">18</span>
+        <span class="stat-label">Languages</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-card-stack">
+      <div class="floating-card fc-behind-2">
+        <div class="book-cover thumb-hist">🏛️</div>
+      </div>
+      <div class="floating-card fc-behind-1">
+        <div class="book-cover thumb-sci">🔬</div>
+      </div>
+      <div class="floating-card fc-main">
+        <div class="book-cover thumb-math">
+          🔢
+          <div class="data-pill">💾 1.8 MB</div>
+          <div class="offline-badge">✓ Offline</div>
+        </div>
+        <div class="book-meta">
+          <div class="book-title">Mathematics for Class 8</div>
+          <div class="book-sub">NCERT · Chapter 4: Practical Geometry</div>
+        </div>
+        <div class="book-tags">
+          <span class="tag tag-grade">Grade 8</span>
+          <span class="tag tag-subject">📐 Maths</span>
+          <span class="tag tag-size">💾 1.8 MB</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill"></div>
+        </div>
+        <div class="progress-label">
+          <span>Chapter 4 / 15</span>
+          <span>65% complete</span>
+        </div>
+        <button class="download-btn-mini">▶ Continue Reading</button>
+      </div>
+
+      <div class="float-badge float-badge-1">
+        <div class="float-badge-icon">🏅</div>
+        <div class="float-badge-text">
+          <strong>Badge Earned!</strong>
+          <span>Math Explorer</span>
+        </div>
+      </div>
+      <div class="float-badge float-badge-2">
+        <div class="float-badge-icon">🔥</div>
+        <div class="float-badge-text">
+          <strong>7-Day Streak!</strong>
+          <span>Keep going!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ─── CONTINUE LEARNING ─── -->
+<section id="shelf" class="fade-up">
+  <div class="section-header">
+    <div>
+      <div class="section-label">📖 Continue Where You Left Off</div>
+      <div class="section-title">Your Learning Shelf</div>
+    </div>
+    <a href="#library" class="see-all">View All →</a>
+  </div>
+
+  <div class="learning-shelf">
+    <div class="book-card">
+      <div class="book-card-thumb thumb-math">
+        🔢
+        <div class="data-pill">💾 1.8 MB</div>
+        <div class="offline-badge">✓ Offline</div>
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title">Mathematics Class 8</div>
+        <div class="book-card-author">NCERT · Hindi + English</div>
+        <div class="book-card-tags">
+          <span class="tag tag-grade">Gr. 8</span>
+          <span class="tag tag-subject">📐 Math</span>
+        </div>
+        <div class="book-card-progress">
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:65%"></div></div>
+          <div class="progress-text">65% · Ch. 4 of 15</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-read">▶ Continue</button>
+          <button class="btn-download">✓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card">
+      <div class="book-card-thumb thumb-sci">
+        🔬
+        <div class="data-pill">💾 2.3 MB</div>
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title">Science Explorer Grade 7</div>
+        <div class="book-card-author">NCERT · Hindi</div>
+        <div class="book-card-tags">
+          <span class="tag tag-grade">Gr. 7</span>
+          <span class="tag tag-subject">🔬 Science</span>
+        </div>
+        <div class="book-card-progress">
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:30%"></div></div>
+          <div class="progress-text">30% · Ch. 3 of 10</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-read">▶ Continue</button>
+          <button class="btn-download">⬇</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card">
+      <div class="book-card-thumb thumb-hist">
+        🏛️
+        <div class="data-pill">💾 0.9 MB</div>
+        <div class="offline-badge">✓ Offline</div>
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title">Our Pasts – History Gr.6</div>
+        <div class="book-card-author">NCERT · Hindi + English</div>
+        <div class="book-card-tags">
+          <span class="tag tag-grade">Gr. 6</span>
+          <span class="tag tag-subject">📜 History</span>
+        </div>
+        <div class="book-card-progress">
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:85%"></div></div>
+          <div class="progress-text">85% · Ch. 9 of 11</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-read">▶ Continue</button>
+          <button class="btn-download">✓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card">
+      <div class="book-card-thumb thumb-lang">
+        📝
+        <div class="data-pill">💾 1.1 MB</div>
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title">English Grammar & Writing</div>
+        <div class="book-card-author">Oxford · Class 5–8</div>
+        <div class="book-card-tags">
+          <span class="tag tag-grade">Gr. 5-8</span>
+          <span class="tag tag-subject">✍️ English</span>
+        </div>
+        <div class="book-card-progress">
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:15%"></div></div>
+          <div class="progress-text">15% · Ch. 2 of 12</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-read">▶ Continue</button>
+          <button class="btn-download">⬇</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ─── LIBRARY ─── -->
+<section id="library" class="fade-up">
+  <div class="section-header">
+    <div>
+      <div class="section-label">🗂️ Browse & Download</div>
+      <div class="section-title">The Library</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">🔍 Filter:</span>
+    <div class="filter-chips">
+      <button class="chip active">📚 All</button>
+      <button class="chip">📐 Maths</button>
+      <button class="chip">🔬 Science</button>
+      <button class="chip">📜 History</button>
+      <button class="chip">✍️ Languages</button>
+      <button class="chip">🎭 Arts</button>
+      <button class="chip">💾 &lt;1 MB</button>
+      <button class="chip">💾 1–3 MB</button>
+      <button class="chip">✓ Offline Only</button>
+    </div>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search books, topics...">
+    </div>
+  </div>
+
+  <div class="learning-shelf">
+    <div class="book-card">
+      <div class="book-card-thumb thumb-voc">
+        🌾
+        <div class="data-pill">💾 0.6 MB</div>
+        <div class="offline-badge">✓ Offline</div>
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title">Kisan Ki Pathshala</div>
+        <div class="book-card-author">Village Farming Basics · Hindi</div>
+        <div class="book-card-tags">
+          <span class="tag tag-grade">All Grades</span>
+          <span class="tag tag-subject">🌾 Farming</span>
+        </div>
+        <div class="book-card-progress">
+          <div class="progress-mini"><div class="progress-mini-fill" id="kisan-progress-bar" style="width:0%"></div></div>
+          <div class="progress-text" id="kisan-progress-text">Not started · 0% · 8 Chapters</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-read" id="btn-open-kisan">▶ Start</button>
+          <button class="btn-download">⬇</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card">
+      <div class="book-card-thumb thumb-sci" style="background: linear-gradient(135deg,#2A9494,#1A6B6B);">
+        🌍
+        <div class="data-pill">💾 2.1 MB</div>
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title">Geography of India – Gr.9</div>
+        <div class="book-card-author">NCERT · Hindi & English</div>
+        <div class="book-card-tags">
+          <span class="tag tag-grade">Gr. 9</span>
+          <span class="tag tag-subject">🌍 Geo</span>
+        </div>
+        <div class="book-card-progress">
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:0%"></div></div>
+          <div class="progress-text">Not started · 12 Chapters</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-read">▶ Start</button>
+          <button class="btn-download">⬇</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card">
+      <div class="book-card-thumb thumb-lang" style="background:linear-gradient(135deg,#B07C2A,#7A5218);">
+        🧮
+        <div class="data-pill">💾 0.8 MB</div>
+        <div class="offline-badge">✓ Offline</div>
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title">Vedic Maths Shortcuts</div>
+        <div class="book-card-author">Speed Calculation Tricks</div>
+        <div class="book-card-tags">
+          <span class="tag tag-grade">Gr. 6-10</span>
+          <span class="tag tag-subject">📐 Math</span>
+        </div>
+        <div class="book-card-progress">
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:50%"></div></div>
+          <div class="progress-text">50% · Lesson 5 of 10</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-read">▶ Continue</button>
+          <button class="btn-download">✓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card">
+      <div class="book-card-thumb thumb-hist" style="background:linear-gradient(135deg,#7B4E9A,#4A2E6B);">
+        🎨
+        <div class="data-pill">💾 3.2 MB</div>
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title">Indian Folk Art & Crafts</div>
+        <div class="book-card-author">Cultural Heritage Series</div>
+        <div class="book-card-tags">
+          <span class="tag tag-grade">Gr. 4-8</span>
+          <span class="tag tag-subject">🎨 Arts</span>
+        </div>
+        <div class="book-card-progress">
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:0%"></div></div>
+          <div class="progress-text">Not started · 6 Modules</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-read">▶ Start</button>
+          <button class="btn-download">⬇</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ─── SKILL HUB ─── -->
+<section id="skillhub" class="fade-up">
+  <div class="section-header">
+    <div>
+      <div class="section-label">🔧 Practical Learning</div>
+      <div class="section-title">Skill Hub</div>
+    </div>
+    <a href="#" class="see-all">All Skills →</a>
+  </div>
+
+  <div class="skill-grid">
+    <div class="skill-card">
+      <div class="skill-icon si-1">🌾</div>
+      <h3>Modern Farming</h3>
+      <p>Crop cycles, soil health, and water management for local farmers.</p>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon si-2">🧵</div>
+      <h3>Handicrafts & Weaving</h3>
+      <p>Traditional textile arts and how to sell them in local markets.</p>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon si-3">💻</div>
+      <h3>Basic Computer Skills</h3>
+      <p>Typing, internet use, and digital payments for daily life.</p>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon si-4">🌞</div>
+      <h3>Solar & Energy</h3>
+      <p>Understanding renewable energy and simple solar setups.</p>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon si-5">🏥</div>
+      <h3>Health & Hygiene</h3>
+      <p>Community health basics, first aid, and preventive care.</p>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon si-6">🏦</div>
+      <h3>Money & Banking</h3>
+      <p>Savings, Jan Dhan accounts, and basic financial literacy.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ─── LEARNING PATH ─── -->
+<section id="path" class="fade-up">
+  <div class="section-header">
+    <div>
+      <div class="section-label">🎮 Gamified Progress</div>
+      <div class="section-title">Your Learning Path</div>
+    </div>
+  </div>
+
+  <div class="learning-path-wrap">
+    <div class="lp-header">
+      <div class="lp-user">
+        <div class="lp-avatar">👩‍🎓</div>
+        <div>
+          <div class="lp-name">Priya Kumari</div>
+          <div class="lp-grade">Class 8 · Rajasthan</div>
+        </div>
+      </div>
+      <div class="xp-bar">
+        <span class="xp-label">⭐ XP</span>
+        <div class="xp-track"><div class="xp-fill"></div></div>
+        <span class="xp-count">720 / 1000</span>
+      </div>
+    </div>
+
+    <div class="milestones">
+      <div class="milestone">
+        <div class="milestone-dot done">✓</div>
+        <div class="milestone-label">Numbers & Algebra</div>
+      </div>
+      <div class="milestone-connector done"></div>
+      <div class="milestone">
+        <div class="milestone-dot done">✓</div>
+        <div class="milestone-label">Geometry Basics</div>
+      </div>
+      <div class="milestone-connector done"></div>
+      <div class="milestone">
+        <div class="milestone-dot done">✓</div>
+        <div class="milestone-label">Fractions & Decimals</div>
+      </div>
+      <div class="milestone-connector done"></div>
+      <div class="milestone">
+        <div class="milestone-dot current">📐</div>
+        <div class="milestone-label">Practical Geometry ← Now</div>
+      </div>
+      <div class="milestone-connector pending"></div>
+      <div class="milestone">
+        <div class="milestone-dot locked">🔒</div>
+        <div class="milestone-label">Data Handling</div>
+      </div>
+      <div class="milestone-connector pending"></div>
+      <div class="milestone">
+        <div class="milestone-dot locked">🔒</div>
+        <div class="milestone-label">Mensuration</div>
+      </div>
+      <div class="milestone-connector pending"></div>
+      <div class="milestone">
+        <div class="milestone-dot locked">🏆</div>
+        <div class="milestone-label">Final Certificate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ─── COMMUNITY BOARD ─── -->
+<section id="community" class="fade-up">
+  <div class="section-header">
+    <div>
+      <div class="section-label">🌱 Share & Learn Together</div>
+      <div class="section-title">Community Board</div>
+    </div>
+    <a href="#" class="see-all">All Posts →</a>
+  </div>
+
+  <div class="community-grid">
+    <div class="community-card">
+      <div class="cc-thumb cc-1">🌿</div>
+      <div class="cc-body">
+        <div class="cc-title">I learned about photosynthesis!</div>
+        <div class="cc-meta">
+          <div class="cc-avatar-mini">A</div>
+          <span>Anita, Gr.7</span> · <span>2 hrs ago</span>
+        </div>
+        <div class="cc-reactions">
+          <button class="reaction">👍 12</button>
+          <button class="reaction">⭐ 4</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="community-card">
+      <div class="cc-thumb cc-2">🔢</div>
+      <div class="cc-body">
+        <div class="cc-title">Solved a tricky algebra problem!</div>
+        <div class="cc-meta">
+          <div class="cc-avatar-mini" style="background:var(--terracotta)">R</div>
+          <span>Rajan, Gr.8</span> · <span>5 hrs ago</span>
+        </div>
+        <div class="cc-reactions">
+          <button class="reaction">👍 8</button>
+          <button class="reaction">🔥 6</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="community-card">
+      <div class="cc-thumb cc-3">🌾</div>
+      <div class="cc-body">
+        <div class="cc-title">Farming lesson helped my family!</div>
+        <div class="cc-meta">
+          <div class="cc-avatar-mini" style="background:var(--leaf)">S</div>
+          <span>Sunita, Gr.6</span> · <span>1 day ago</span>
+        </div>
+        <div class="cc-reactions">
+          <button class="reaction">❤️ 21</button>
+          <button class="reaction">⭐ 9</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="community-card">
+      <div class="cc-thumb cc-4">📜</div>
+      <div class="cc-body">
+        <div class="cc-title">History is so interesting now!</div>
+        <div class="cc-meta">
+          <div class="cc-avatar-mini" style="background:var(--gold);color:var(--bark)">M</div>
+          <span>Mohan, Gr.9</span> · <span>2 days ago</span>
+        </div>
+        <div class="cc-reactions">
+          <button class="reaction">👍 15</button>
+          <button class="reaction">💬 3</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ─── MY LOCKER ─── -->
+<section id="locker" class="fade-up">
+  <div class="section-header">
+    <div>
+      <div class="section-label">🎒 Your Personal Space</div>
+      <div class="section-title">My Locker</div>
+    </div>
+  </div>
+
+  <div class="locker-wrap">
+    <div class="badges-shelf">
+      <h3>🏅 Earned Badges</h3>
+      <div class="badges-grid">
+        <div class="badge-item">
+          <div class="badge-icon badge-earned">🌟</div>
+          <div class="badge-name">First Book</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon badge-earned">🔥</div>
+          <div class="badge-name">7-Day Streak</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon badge-earned">📐</div>
+          <div class="badge-name">Math Whiz</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon badge-earned">🌍</div>
+          <div class="badge-name">Explorer</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon badge-locked">🏆</div>
+          <div class="badge-name">Champion</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon badge-locked">🎓</div>
+          <div class="badge-name">Graduate</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon badge-locked">🚀</div>
+          <div class="badge-name">Speed Reader</div>
+        </div>
+        <div class="badge-item">
+          <div class="badge-icon badge-locked">💡</div>
+          <div class="badge-name">Innovator</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="streak-card">
+      <span class="streak-num">🔥 7</span>
+      <div class="streak-label">Day Streak! Keep it up!</div>
+      <div class="streak-dots">
+        <div class="streak-dot sd-done">M</div>
+        <div class="streak-dot sd-done">T</div>
+        <div class="streak-dot sd-done">W</div>
+        <div class="streak-dot sd-done">T</div>
+        <div class="streak-dot sd-done">F</div>
+        <div class="streak-dot sd-done">S</div>
+        <div class="streak-dot sd-today">S</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h2>📚 VidhyaSetu</h2>
+      <p>Bridging the educational divide between urban and rural India — one book, one student, one dream at a time.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Learn</h4>
+      <ul>
+        <li><a href="#">Library</a></li>
+        <li><a href="#">Skill Hub</a></li>
+        <li><a href="#">Offline Books</a></li>
+        <li><a href="#">Audio Books</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Community</h4>
+      <ul>
+        <li><a href="#">Community Board</a></li>
+        <li><a href="#">Teacher Zone</a></li>
+        <li><a href="#">Share Achievement</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help in Hindi</a></li>
+        <li><a href="#">Voice Guide</a></li>
+        <li><a href="#">Data Saver Tips</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 VidhyaSetu · Free for all rural students</span>
+    <span>🇮🇳 Made with ❤️ for Bharat</span>
+  </div>
+</footer>
+
+<!-- ─── MOBILE BOTTOM NAV ─── -->
+<div class="mobile-nav">
+  <div class="mobile-nav-items">
+    <button class="mob-nav-btn active" onclick="smoothScroll('#home')">
+      <span class="nav-emoji">🏠</span>
+      <span class="nav-txt">Home</span>
+    </button>
+    <button class="mob-nav-btn" onclick="smoothScroll('#library')">
+      <span class="nav-emoji">📖</span>
+      <span class="nav-txt">Library</span>
+    </button>
+    <button class="mob-nav-btn" onclick="smoothScroll('#skillhub')">
+      <span class="nav-emoji">🔧</span>
+      <span class="nav-txt">Skills</span>
+    </button>
+    <button class="mob-nav-btn" onclick="smoothScroll('#community')">
+      <span class="nav-emoji">🌱</span>
+      <span class="nav-txt">Community</span>
+    </button>
+    <button class="mob-nav-btn" onclick="smoothScroll('#locker')">
+      <span class="nav-emoji">🎒</span>
+      <span class="nav-txt">Locker</span>
+    </button>
+  </div>
+</div>
+
+<!-- ─── BOOK READER OVERLAY ─── -->
+<div class="reader-overlay" id="kisanReader">
+  <div class="reader-panel">
+
+    <div class="reader-topbar">
+      <div class="reader-topbar-left">
+        <div class="reader-book-title">📖 Kisan Ki Pathshala</div>
+        <div class="reader-chapter-info" id="reader-chap-info">Chapter 1 of 8 · Village Farming Basics</div>
+      </div>
+      <div class="reader-topbar-right">
+        <span class="reader-page-count" id="reader-page-count">Page 1 / 3</span>
+        <button class="btn-close-reader" id="closeKisanReader">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="reader-progress-track">
+      <div class="reader-progress-fill" id="reader-fill"></div>
+    </div>
+
+    <div class="reader-content" id="reader-content">
+      <!-- Pages injected by JS -->
+    </div>
+
+    <div class="reader-footer">
+      <div class="reader-footer-meta" id="reader-footer-meta">Chapter 1 · Page 1 of 3</div>
+      <div class="reader-nav-btns">
+        <button class="btn-reader-prev" id="readerPrev">← Prev</button>
+        <button class="btn-reader-next" id="readerNext">Next →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── VOICE MODAL ─── -->
+<div class="modal-overlay" id="voiceModal">
+  <div class="voice-modal">
+    <div class="voice-orb">🎙️</div>
+    <h3>Voice Search</h3>
+    <p>Speak your topic or book name. VidhyaSetu will find it for you instantly.</p>
+    <div class="voice-hint">
+      <span class="hint-chip">"Maths Class 8"</span>
+      <span class="hint-chip">"Science Chapter 4"</span>
+      <span class="hint-chip">"Farming Tips"</span>
+      <span class="hint-chip">"English Grammar"</span>
+    </div>
+    <button class="btn-close-modal" id="closeModal">✕ Close</button>
+  </div>
+</div>
+
+<script>
+  // ─── TOAST UTILITY ───
+  function showToast(message, duration = 2800) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    container.appendChild(toast);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => toast.classList.add('show'));
+    });
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, duration);
+  }
+
+  // ─── SMOOTH SCROLL (for mobile nav) ───
+  function smoothScroll(selector) {
+    const el = document.querySelector(selector);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ─── SCROLL FADE-IN ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ─── NAV ACTIVE ON SCROLL ───
+  const sections = document.querySelectorAll('section[id], div[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
+    });
+  });
+
+  // ─── NAV LINK CLICK ACTIVE ───
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', function () {
+      document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ─── VOICE MODAL ───
+  const voiceModal = document.getElementById('voiceModal');
+
+  document.getElementById('voiceBtn').addEventListener('click', () => {
+    voiceModal.classList.add('show');
+  });
+
+  document.getElementById('closeModal').addEventListener('click', () => {
+    voiceModal.classList.remove('show');
+  });
+
+  voiceModal.addEventListener('click', function (e) {
+    if (e.target === voiceModal) voiceModal.classList.remove('show');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') voiceModal.classList.remove('show');
+  });
+
+  // ─── FILTER CHIPS ───
+  document.querySelectorAll('.filter-chips').forEach(group => {
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', function () {
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        showToast('✅ Filter applied: ' + this.innerText.replace(/[^\w\s]/gi, '').trim());
+      });
+    });
+  });
+
+  // ─── SEARCH ───
+  const searchInput = document.querySelector('.search-bar input');
+  const allBookCards = document.querySelectorAll('.book-card');
+
+  if (searchInput) {
+    searchInput.addEventListener('keyup', function () {
+      const value = this.value.toLowerCase().trim();
+      allBookCards.forEach(card => {
+        const titleEl = card.querySelector('.book-card-title');
+        const title = titleEl ? titleEl.innerText.toLowerCase() : '';
+        card.style.display = (!value || title.includes(value)) ? '' : 'none';
+      });
+    });
+  }
+
+  // ─── KISAN KI PATHSHALA READER ───
+  const kisanPages = [
+    {
+      chapter: 1, chapterTitle: 'Soil and Seeds — The Foundation',
+      chapterSub: 'Understanding what makes good farmland before you plant',
+      sections: [
+        { head: '🌱 What is healthy soil?', text: 'Healthy soil is the most important thing for a good harvest. It should be dark in colour, soft to touch, and hold water without becoming too wet. Earthworms in the soil are a very good sign — they naturally mix and fertilise the earth as they move through it.' },
+        { info: '💡 Tip: Pick up a handful of moist soil and squeeze it. If it holds its shape but breaks apart when poked, it has the right texture for most crops grown in India.' },
+        { head: '🌾 Choosing the right seeds', text: 'Always use certified seeds from your local Krishi Kendra when possible. Local varieties suited to your region will give better results than expensive hybrid seeds that need more water and chemical fertiliser to produce the same yield.' }
+      ]
+    },
+    {
+      chapter: 1, chapterTitle: 'Soil and Seeds — The Foundation',
+      chapterSub: 'Preparing your land the right way',
+      sections: [
+        { head: '🚜 Preparing the land', text: 'Before sowing, the land must be ploughed at least twice to break up hard clumps and allow air and water to reach the roots easily. Ploughing also buries old plant material which becomes natural compost over time.' },
+        { info: '💡 Tip: Plough the soil just before the rains begin in your region. Dry soil is harder to work with and can damage your equipment.' },
+        { head: '💧 Water and drainage', text: 'Too much water is as harmful as too little. Make sure your field has small channels (naalis) along the edges so extra rainwater can drain away. Waterlogged soil suffocates roots and invites fungal disease.' }
+      ]
+    },
+    {
+      chapter: 1, chapterTitle: 'Soil and Seeds — The Foundation',
+      chapterSub: 'Sowing time and spacing',
+      sections: [
+        { head: '📅 When to sow', text: 'Sowing time depends on your crop and your state\'s climate zone. For Kharif crops like rice and maize, sow at the start of the monsoon (June–July). For Rabi crops like wheat and mustard, wait until after the rains end (October–November).' },
+        { info: '💡 Tip: Your nearest Krishi Vigyan Kendra (KVK) has a free calendar showing the best sowing dates for your district. Ask for the "Fasal Chakra" chart.' },
+        { head: '📏 Proper spacing', text: 'Never crowd your seeds. Each plant needs space to spread its roots and receive sunlight. Crowded plants compete for nutrients and produce less. Follow the spacing guide on your seed packet or ask your local Kisan Mitra.' }
+      ]
+    },
+    {
+      chapter: 2, chapterTitle: 'Water Management',
+      chapterSub: 'Using water wisely to grow more with less',
+      sections: [
+        { head: '🌊 How much water do crops need?', text: 'Different crops have very different water needs. Rice needs standing water, while wheat only needs irrigation at key growth stages. Knowing your crop\'s water requirement saves money and protects the water table in your village.' },
+        { info: '💡 Tip: Drip irrigation can cut water use by up to 50% compared to flood irrigation. Government subsidies are available for small farmers — ask at your local agriculture office.' },
+        { head: '⏰ When to irrigate', text: 'The best time to irrigate is early morning or evening. Midday watering causes most of the water to evaporate before it reaches the roots, especially in hot months.' }
+      ]
+    },
+    {
+      chapter: 2, chapterTitle: 'Water Management',
+      chapterSub: 'Rainwater harvesting and storage',
+      sections: [
+        { head: '🏞️ Collecting rainwater', text: 'Build a small farm pond (khet talab) at the lowest corner of your land to collect rainwater during the monsoon. This water can be used for irrigation during dry spells and reduces your dependence on bore wells.' },
+        { info: '💡 Tip: The PM Krishi Sinchayee Yojana provides funds to build farm ponds. Ask your Gram Panchayat or local bank for the application form.' },
+        { head: '🔁 Check dams', text: 'If your village has a small stream, building a low mud or stone check dam with the community can recharge the groundwater, raise the local water table, and improve wells across the entire area.' }
+      ]
+    },
+    {
+      chapter: 3, chapterTitle: 'Natural Fertilisers',
+      chapterSub: 'Feeding your soil without chemicals',
+      sections: [
+        { head: '♻️ Compost from waste', text: 'Collect kitchen waste, dry leaves, cow dung, and old crop stalks in a pit. Turn the pile every 2 weeks. In 45–60 days you will have rich, dark compost that improves soil structure far better than chemical fertiliser.' },
+        { info: '💡 Tip: Adding a little ash from your kitchen stove to the compost pile adds potassium and helps break down the organic matter faster.' },
+        { head: '🐄 Vermicomposting', text: 'Earthworms (केंचुआ) can turn organic waste into extremely rich fertiliser in just 30 days. Vermicompost increases crop yield by 20–40% and reduces the need to buy any chemical inputs.' }
+      ]
+    },
+    {
+      chapter: 3, chapterTitle: 'Natural Fertilisers',
+      chapterSub: 'Green manure and crop rotation',
+      sections: [
+        { head: '🌿 Green manure crops', text: 'Grow crops like dhaincha (Sesbania) or sunhemp for 45 days, then plough them into the soil before they flower. These add nitrogen naturally and cost almost nothing compared to buying urea.' },
+        { info: '💡 Tip: Legume crops like moong, tur, and groundnut also fix nitrogen in the soil. Rotating these with wheat or maize improves soil fertility every season automatically.' },
+        { head: '🔄 Crop rotation benefits', text: 'Growing the same crop on the same field every year depletes specific nutrients and encourages pests. Rotating crops breaks pest cycles, balances nutrients, and can increase your overall farm income over 3–4 years.' }
+      ]
+    },
+    {
+      chapter: 4, chapterTitle: 'Pest and Disease Control',
+      chapterSub: 'Protecting your crop naturally',
+      sections: [
+        { head: '🐛 Identifying common pests', text: 'Learn to recognise the 5–6 most common pests in your region. Early identification is the most effective pest control. Walk through your field at least once every 3 days during the growing season and check the undersides of leaves.' },
+        { info: '💡 Tip: Install pheromone traps (available at Krishi Kendra for ₹20–50) to monitor insect populations before they become a damaging outbreak. Prevention is always cheaper than cure.' },
+        { head: '🌿 Natural pesticides', text: 'A simple spray of neem oil (5ml per litre of water) controls aphids, whiteflies, and many fungal diseases. It is safe for humans, animals, and beneficial insects like bees. One neem tree can supply a small farm for many years.' }
+      ]
+    }
+  ];
+
+  let currentPage = 0;
+  const totalReaderPages = kisanPages.length;
+
+  function renderReaderPage(idx) {
+    const page = kisanPages[idx];
+    const content = document.getElementById('reader-content');
+    let html = `
+      <div class="reader-chapter-badge">Chapter ${page.chapter} of 8</div>
+      <div class="reader-chapter-title">${page.chapterTitle}</div>
+      <div class="reader-chapter-sub">${page.chapterSub}</div>
+    `;
+    page.sections.forEach(sec => {
+      if (sec.info) {
+        html += `<div class="reader-infobox"><p>${sec.info}</p></div>`;
+      } else {
+        html += `<div class="reader-section-head">${sec.head}</div><div class="reader-text">${sec.text}</div>`;
+      }
+    });
+    content.innerHTML = html;
+    content.scrollTop = 0;
+
+    const pct = Math.round(((idx + 1) / totalReaderPages) * 100);
+    document.getElementById('reader-fill').style.width = pct + '%';
+    document.getElementById('reader-page-count').textContent = `Page ${idx + 1} / ${totalReaderPages}`;
+    document.getElementById('reader-chap-info').textContent = `Chapter ${page.chapter} of 8 · ${page.chapterTitle}`;
+    document.getElementById('reader-footer-meta').textContent = `Chapter ${page.chapter} · Page ${idx + 1} of ${totalReaderPages}`;
+
+    const nextBtn = document.getElementById('readerNext');
+    if (idx === totalReaderPages - 1) {
+      nextBtn.textContent = '🎉 Finish';
+      nextBtn.style.background = 'var(--teal)';
+    } else {
+      nextBtn.textContent = 'Next →';
+      nextBtn.style.background = 'var(--terracotta)';
+    }
+
+    document.getElementById('readerPrev').style.opacity = idx === 0 ? '0.35' : '1';
+    document.getElementById('readerPrev').disabled = idx === 0;
+
+    const progressPct = Math.round(((idx + 1) / totalReaderPages) * 100);
+    const kisanBar = document.getElementById('kisan-progress-bar');
+    const kisanText = document.getElementById('kisan-progress-text');
+    if (kisanBar) kisanBar.style.width = progressPct + '%';
+    if (kisanText) kisanText.textContent = progressPct + '% · Chapter ' + page.chapter + ' of 8';
+    const openBtn = document.getElementById('btn-open-kisan');
+    if (openBtn) openBtn.textContent = progressPct > 0 ? '▶ Continue' : '▶ Start';
+  }
+
+  function openKisanReader() {
+    document.getElementById('kisanReader').classList.add('open');
+    renderReaderPage(currentPage);
+  }
+
+  document.getElementById('btn-open-kisan').addEventListener('click', (e) => {
+    e.stopPropagation();
+    openKisanReader();
+  });
+
+  document.getElementById('closeKisanReader').addEventListener('click', () => {
+    document.getElementById('kisanReader').classList.remove('open');
+  });
+
+  document.getElementById('kisanReader').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  document.getElementById('readerNext').addEventListener('click', () => {
+    if (currentPage < totalReaderPages - 1) {
+      currentPage++;
+      renderReaderPage(currentPage);
+    } else {
+      document.getElementById('kisanReader').classList.remove('open');
+      showToast('🎉 Congratulations! You completed Kisan Ki Pathshala!');
+      const openBtn = document.getElementById('btn-open-kisan');
+      if (openBtn) { openBtn.textContent = '✓ Completed'; openBtn.style.background = 'var(--teal)'; }
+    }
+  });
+
+  document.getElementById('readerPrev').addEventListener('click', () => {
+    if (currentPage > 0) { currentPage--; renderReaderPage(currentPage); }
+  });
+
+  // ─── READ / CONTINUE BUTTONS (other books toast only) ───
+  document.querySelectorAll('.btn-read').forEach(btn => {
+    if (btn.id === 'btn-open-kisan') return;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = btn.closest('.book-card');
+      const title = card ? card.querySelector('.book-card-title')?.innerText : 'Book';
+      showToast('📖 Opening: ' + title);
+    });
+  });
+
+  // ─── DOWNLOAD BUTTONS ───
+  document.querySelectorAll('.btn-download').forEach(btn => {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (this.textContent.trim() !== '⬇') return;
+      this.textContent = '⏳';
+      this.style.background = 'var(--wheat-dark)';
+      showToast('⬇️ Downloading for offline use...');
+      setTimeout(() => {
+        this.textContent = '✓';
+        this.style.background = 'var(--teal)';
+        this.style.color = 'white';
+        this.style.borderColor = 'var(--teal)';
+        const card = this.closest('.book-card');
+        if (card) {
+          let ob = card.querySelector('.offline-badge');
+          if (!ob) {
+            ob = document.createElement('div');
+            ob.className = 'offline-badge';
+            ob.textContent = '✓ Offline';
+            card.querySelector('.book-card-thumb').appendChild(ob);
+          }
+        }
+        const title = card ? card.querySelector('.book-card-title')?.innerText : 'Book';
+        showToast('✅ ' + title + ' saved for offline reading!');
+      }, 1500);
+    });
+  });
+
+  // ─── CONTINUE READING (HERO CARD) ───
+  const continueBtn = document.querySelector('.download-btn-mini');
+  if (continueBtn) {
+    continueBtn.addEventListener('click', () => {
+      showToast('▶ Resuming: Mathematics for Class 8');
+    });
+  }
+
+  // ─── COMMUNITY REACTIONS ───
+  document.querySelectorAll('.reaction').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const parts = this.textContent.trim().split(' ');
+      const emoji = parts[0];
+      const count = parseInt(parts[1] || '0') + 1;
+      this.textContent = `${emoji} ${count}`;
+      this.style.background = 'var(--wheat-dark)';
+    });
+  });
+
+  // ─── SKILL CARDS ───
+  document.querySelectorAll('.skill-card').forEach(skill => {
+    skill.addEventListener('click', () => {
+      const name = skill.querySelector('h3')?.innerText || 'Skill';
+      showToast('🔧 Opening module: ' + name);
+    });
+  });
+
+  // ─── BOOK CARD CLICK ───
+  allBookCards.forEach(book => {
+    book.addEventListener('click', () => {
+      const title = book.querySelector('.book-card-title')?.innerText || 'Book';
+      showToast('📚 Opening: ' + title);
+    });
+  });
+
+  // ─── MOBILE NAV ACTIVE HIGHLIGHT ───
+  document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.mob-nav-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
